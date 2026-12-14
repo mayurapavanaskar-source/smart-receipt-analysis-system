@@ -8,13 +8,13 @@ load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .database import Base, engine
-from .routes import analytics, auth, exports, ocr, receipts, transactions, users
+from .database import upgrade_schema
+from .routes import auth, categories, exports, ocr, receipts, transactions, users
 
 
-Base.metadata.create_all(bind=engine)
+upgrade_schema()
 
-app = FastAPI(title="Receipt Scanning and Payment Analytics API", version="1.0.0")
+app = FastAPI(title="Smart Receipt Analysis System API", version="1.0.0")
 
 default_origins = "http://127.0.0.1:5173,http://localhost:5173,http://localhost:3000"
 origins = [item.strip() for item in os.getenv("CORS_ORIGINS", default_origins).split(",") if item.strip()]
@@ -29,9 +29,9 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(users.router, prefix="/api/v1")
 app.include_router(receipts.router, prefix="/api/v1")
+app.include_router(categories.router, prefix="/api/v1")
 app.include_router(transactions.router, prefix="/api/v1")
 app.include_router(ocr.router, prefix="/api/v1")
-app.include_router(analytics.router, prefix="/api/v1")
 app.include_router(exports.router, prefix="/api/v1")
 
 
